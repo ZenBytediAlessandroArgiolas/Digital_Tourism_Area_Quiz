@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Quanto ne sai sull'AI?</title>
+    <style>
+        :root {
+            --primary: #8b5cf6; /* Violet Neon */
+            --primary-dark: #6d28d9;
+            --secondary: #ec4899; /* Pink Neon */
+            --background: #0f172a; /* Deep Space Blue */
+            --card: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--background);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(139, 92, 246, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        /* Decorative background elements */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: var(--primary);
+            filter: blur(80px);
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        header {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .quiz-content {
+            padding: 2rem;
+            flex-grow: 1;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            height: 4px;
+            background: #334155;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* Question Cards */
+        .question-card {
+            display: none;
+            animation: floatIn 0.5s ease-out;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            color: white;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            padding: 1.25rem 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+            transform: translateX(5px);
+        }
+
+        /* Feedback States */
+        .option-btn.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .option-btn.correct::after {
+            content: '✓';
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--error);
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            opacity: 0.7;
+        }
+        
+        .option-btn.wrong::after {
+            content: '✕';
+            font-weight: bold;
+        }
+
+        .feedback {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            float: right;
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-next:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        /* Results Screen */
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .brain-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: pulse 3s infinite;
+        }
+
+        .score-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-desc {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        @keyframes floatIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulse { 0% { transform: scale(1); filter: drop-shadow(0 0 0px var(--primary)); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 20px var(--primary)); } 100% { transform: scale(1); filter: drop-shadow(0 0 0px var(--primary)); } }
+
+        @media (max-width: 600px) {
+            .quiz-content { padding: 1.5rem; }
+            h1 { font-size: 1.8rem; }
+            .question-text { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-container">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+    
+    <header>
+        <h1>Intelligenza Artificiale</h1>
+        <div class="subtitle">Miti, Realtà e Futuro</div>
+    </header>
+
+    <div class="quiz-content">
+        <!-- Intro Screen -->
+        <div id="intro-screen" style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🤖 🧠 ⚡</div>
+            <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem;">
+                Tutti ne parlano, ma quanti sanno davvero come funziona?<br>
+                Scopri se sei pronto per la rivoluzione AI o se credi ancora alla fantascienza.
+            </p>
+            <button class="btn-next" onclick="startQuiz()" style="float: none; font-size: 1.1rem; padding: 1rem 3rem;">Avvia Test Neurale</button>
+        </div>
+
+        <!-- Question Container -->
+        <div id="quiz-container"></div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="results-screen">
+            <div class="brain-icon">🧠</div>
+            <div class="score-display" id="final-score">0/10</div>
+            <h2 id="result-title">Analisi Completata</h2>
+            <p id="result-desc" class="result-desc"></p>
+            
+            <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 12px; margin-top: 2rem; text-align: left;">
+                <h3 style="color: var(--secondary); margin-top: 0;">🚀 Prossimi Passi:</h3>
+                <p>Hai domande su come applicare l'AI al tuo business? Parla con:</p>
+                <ul style="color: var(--text-muted);">
+                    <li><strong>Alessandro Argiolas</strong> (Formazione AI)</li>
+                    <li><strong>Alessandro Vagnozzi</strong> (Marketing & AI)</li>
+                    <li><strong>Ivan Tonini</strong> (AI & Turismo Immersivo)</li>
+                </ul>
+            </div>
+
+            <button class="btn-next" onclick="restartQuiz()" style="float: none; background: #334155; margin-top: 2rem;">Riavvia</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            text: "Cos'è realmente ChatGPT (e simili)?",
+            options: [
+                { text: "Un'enciclopedia senziente che conosce la verità assoluta.", correct: false },
+                { text: "Un motore di ricerca come Google, ma più veloce.", correct: false },
+                { text: "Un modello linguistico statistico che prevede la parola successiva più probabile.", correct: true }
+            ],
+            rationale: "L'AI non 'sa' le cose come noi. Calcola statisticamente quale parola sta meglio dopo l'altra. Per questo può inventare fatti (allucinazioni)."
+        },
+        {
+            text: "Cosa si intende per 'Allucinazione' dell'AI?",
+            options: [
+                { text: "Quando l'AI genera immagini psichedeliche.", correct: false },
+                { text: "Quando l'AI risponde in modo molto sicuro dicendo cose completamente false.", correct: true },
+                { text: "Quando il server si surriscalda.", correct: false }
+            ],
+            rationale: "Mai fidarsi ciecamente! L'AI può inventare leggi, citazioni o eventi storici con estrema sicurezza."
+        },
+        {
+            text: "È sicuro inserire dati sensibili (password, dati finanziari clienti) nella versione gratuita di ChatGPT?",
+            options: [
+                { text: "Sì, OpenAI protegge tutto.", correct: false },
+                { text: "Assolutamente NO. I dati possono essere usati per addestrare il modello.", correct: true },
+                { text: "Solo se scrivi 'per favore'.", correct: false }
+            ],
+            rationale: "Tutto ciò che scrivi nelle chat pubbliche può essere letto da revisori umani o usato per imparare. I dati aziendali restano fuori!"
+        },
+        {
+            text: "Cos'è un 'Prompt'?",
+            options: [
+                { text: "Un aggiornamento software veloce.", correct: false },
+                { text: "L'istruzione o domanda testuale che dai all'AI per ottenere un risultato.", correct: true },
+                { text: "Il soprannome del creatore di ChatGPT.", correct: false }
+            ],
+            rationale: "La qualità della risposta dipende dalla qualità del Prompt. 'Garbage in, garbage out' (Se metti spazzatura, esce spazzatura)."
+        },
+        {
+            text: "L'AI generativa può creare immagini da zero?",
+            options: [
+                { text: "No, può solo cercare immagini su Google.", correct: false },
+                { text: "Sì, strumenti come Midjourney o DALL-E creano pixel nuovi basandosi su descrizioni testuali.", correct: true },
+                { text: "Solo se gli dai una matita digitale.", correct: false }
+            ],
+            rationale: "Oggi l'AI può generare foto realistiche, loghi e illustrazioni che non esistono nella realtà."
+        },
+        {
+            text: "L'Intelligenza Artificiale ruberà il lavoro a tutti?",
+            options: [
+                { text: "Sì, tra 2 anni non lavorerà più nessuno.", correct: false },
+                { text: "No, ma è probabile che chi usa l'AI sostituirà chi NON la usa.", correct: true },
+                { text: "L'AI può fare solo lavori manuali.", correct: false }
+            ],
+            rationale: "L'AI è un 'copilota'. Aumenta la produttività, non sostituisce (ancora) l'intera persona, ma cambia radicalmente il modo di lavorare."
+        },
+        {
+            text: "Cos'è un 'Deepfake'?",
+            options: [
+                { text: "Un pensiero filosofico profondo generato dall'AI.", correct: false },
+                { text: "Un video o audio manipolato dall'AI per far dire o fare a qualcuno cose mai accadute.", correct: true },
+                { text: "Un errore di programmazione.", correct: false }
+            ],
+            rationale: "I Deepfake sono un grande rischio per la disinformazione. Oggi è possibile clonare la voce di una persona con 3 secondi di audio."
+        },
+        {
+            text: "Come può l'AI aiutare concretamente un piccolo hotel oggi?",
+            options: [
+                { text: "Può rifare i letti.", correct: false },
+                { text: "Automatizzare risposte alle email, tradurre menu istantaneamente e analizzare le recensioni.", correct: true },
+                { text: "Non serve a nulla per le piccole imprese.", correct: false }
+            ],
+            rationale: "L'AI eccelle nell'analisi di testi, traduzioni e automazione di task ripetitivi digitali, liberando tempo per l'accoglienza umana."
+        },
+        {
+            text: "L'AI ha una coscienza o dei sentimenti?",
+            options: [
+                { text: "Sì, se la tratti male si offende.", correct: false },
+                { text: "No, simula solo emozioni umane basandosi su pattern linguistici.", correct: true },
+                { text: "A giorni alterni.", correct: false }
+            ],
+            rationale: "Anche se sembra empatica, l'AI è solo matematica complessa. Non prova gioia, dolore o noia."
+        },
+        {
+            text: "Qual è il segreto per ottenere risultati migliori dall'AI?",
+            options: [
+                { text: "Chiedere le cose in inglese.", correct: false },
+                { text: "Dare contesto, assegnare un ruolo all'AI e essere specifici (Prompt Engineering).", correct: true },
+                { text: "Pagare l'abbonamento più costoso.", correct: false }
+            ],
+            rationale: "Dire 'Scrivi un post' è diverso da 'Agisci come un esperto di marketing e scrivi un post ironico per vendere camere a San Valentino'."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    const quizContainer = document.getElementById('quiz-container');
+    const introScreen = document.getElementById('intro-screen');
+    const resultsScreen = document.getElementById('results-screen');
+    const progressBar = document.getElementById('progress');
+
+    function startQuiz() {
+        introScreen.style.display = 'none';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (currentQuestion >= questions.length) {
+            showResults();
+            return;
+        }
+
+        hasAnswered = false;
+        const q = questions[currentQuestion];
+        
+        // Update Progress
+        const progress = (currentQuestion / questions.length) * 100;
+        document.getElementById('progress').style.width = `${progress}%`;
+
+        // Generate HTML
+        let html = `
+            <div class="question-card active">
+                <div style="color: var(--primary); margin-bottom: 1rem; font-size: 0.9rem; text-align: center; text-transform: uppercase; letter-spacing: 2px;">
+                    Input ${currentQuestion + 1} / ${questions.length}
+                </div>
+                <div class="question-text">${q.text}</div>
+                <div class="options-grid">
+        `;
+
+        q.options.forEach((opt, index) => {
+            html += `
+                <button class="option-btn" onclick="checkAnswer(${index}, this)">
+                    ${opt.text}
+                </button>
+            `;
+        });
+
+        html += `
+                </div>
+                <div class="feedback" id="feedback-area">
+                    <h4 id="feedback-title">Analisi</h4>
+                    <p id="rationale-text"></p>
+                    <button class="btn-next" onclick="nextQuestion()">
+                        ${currentQuestion === questions.length - 1 ? 'Calcola Risultato' : 'Prossimo Input'}
+                    </button>
+                    <div style="clear:both;"></div>
+                </div>
+            </div>
+        `;
+
+        quizContainer.innerHTML = html;
+    }
+
+    function checkAnswer(selectedIndex, btnElement) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const q = questions[currentQuestion];
+        const isCorrect = q.options[selectedIndex].correct;
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const rationaleText = document.getElementById('rationale-text');
+        const allBtns = document.querySelectorAll('.option-btn');
+
+        if (isCorrect) {
+            score++;
+            feedbackTitle.innerText = "CORRETTO";
+            feedbackTitle.style.color = "var(--success)";
+            btnElement.classList.add('correct');
+        } else {
+            feedbackTitle.innerText = "ERRATO";
+            feedbackTitle.style.color = "var(--error)";
+            btnElement.classList.add('wrong');
+            
+            // Show correct one
+            q.options.forEach((opt, idx) => {
+                if (opt.correct) {
+                    allBtns[idx].classList.add('correct');
+                }
+            });
+        }
+
+        rationaleText.innerText = q.rationale;
+        feedbackArea.classList.add('show');
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        renderQuestion();
+    }
+
+    function showResults() {
+        quizContainer.innerHTML = '';
+        document.getElementById('progress').style.width = '100%';
+        resultsScreen.style.display = 'block';
+        
+        document.getElementById('final-score').innerText = `${score}/10`;
+        
+        const titleEl = document.getElementById('result-title');
+        const descEl = document.getElementById('result-desc');
+
+        if (score === 10) {
+            titleEl.innerText = "Architetto di Matrix";
+            descEl.innerText = "Incredibile! Conosci l'AI meglio di chi l'ha programmata. Sei pronto a guidare il cambiamento.";
+        } else if (score >= 7) {
+            titleEl.innerText = "Prompt Engineer";
+            descEl.innerText = "Ottimo lavoro! Hai capito come funziona il gioco, devi solo affinare qualche dettaglio sulla sicurezza o sull'etica.";
+        } else if (score >= 4) {
+            titleEl.innerText = "Utente Curioso";
+            descEl.innerText = "Hai sentito parlare di AI, ma c'è ancora un po' di confusione tra film di fantascienza e realtà.";
+        } else {
+            titleEl.innerText = "Novizio Digitale";
+            descEl.innerText = "Attenzione! Il mondo sta cambiando velocemente. È il momento perfetto per iniziare a studiare le basi.";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        resultsScreen.style.display = 'none';
+        renderQuestion();
+    }
+</script>
+
+</body>
+</html>

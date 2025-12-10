@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz SEO: Posizionamento per Imprenditori</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --success: #16a34a;
+            --error: #dc2626;
+            --background: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--background);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            margin-top: 0.5rem;
+            font-weight: normal;
+        }
+
+        .quiz-content {
+            padding: 2rem;
+            flex-grow: 1;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            width: 100%;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            padding: 1rem 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: #dcfce7;
+            color: #14532d;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--error);
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background: #f1f5f9;
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .feedback h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+        }
+
+        .navigation {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        /* Results Screen */
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 2rem;
+            font-size: 3rem;
+            font-weight: bold;
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+        }
+
+        .score-label {
+            font-size: 1rem;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+
+        .results-message {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .results-details {
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .quiz-content { padding: 1.5rem; }
+            header { padding: 1.5rem; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+    
+    <header>
+        <h1>Audit SEO & Posizionamento</h1>
+        <div class="subtitle">Test di autovalutazione per imprenditori</div>
+    </header>
+
+    <div class="quiz-content">
+        <!-- Intro Screen -->
+        <div id="intro-screen" style="text-align: center;">
+            <p>Questo test ti aiuterà a capire se le fondamenta della tua presenza online sono solide o se ci sono opportunità di crescita che stai trascurando.</p>
+            <p><strong>10 Domande</strong> • Nessun limite di tempo</p>
+            <button class="btn" onclick="startQuiz()" style="margin-top: 1rem;">Inizia il Quiz</button>
+        </div>
+
+        <!-- Question Container -->
+        <div id="quiz-container"></div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="results-screen">
+            <div class="score-circle">
+                <span id="final-score">0</span>
+                <span class="score-label">%</span>
+            </div>
+            <h2 class="results-message" id="results-message">Ottimo Lavoro!</h2>
+            <p class="results-details" id="results-details">Hai completato l'audit della tua strategia SEO.</p>
+            <button class="btn" onclick="restartQuiz()">Ricomincia Test</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            text: "Qual è la differenza fondamentale tra SEO (posizionamento organico) e Google Ads (pubblicità a pagamento) per la tua attività?",
+            options: [
+                { text: "Non c'è differenza, entrambi richiedono un pagamento a Google per ogni visitatore.", correct: false },
+                { text: "La SEO offre risultati immediati ma sparisce appena smetti di pagare, mentre Google Ads richiede tempo per ingranare.", correct: false },
+                { text: "La SEO costruisce una visibilità duratura e gratuita nel tempo basata sulla qualità, mentre gli annunci danno visibilità immediata ma solo finché paghi.", correct: true },
+                { text: "Google Ads è l'unico modo per apparire su Google Maps.", correct: false }
+            ],
+            rationale: "La SEO è un investimento a lungo termine sulla struttura e i contenuti, mentre l'advertising è 'traffico a noleggio'."
+        },
+        {
+            text: "Hai un negozio fisico o un ufficio locale. Qual è l'azione più impattante e gratuita che puoi fare subito per essere trovato dai clienti in zona?",
+            options: [
+                { text: "Rivendicare e ottimizzare il Profilo dell'attività su Google (ex Google My Business).", correct: true },
+                { text: "Inserire il nome della tua città in bianco su sfondo bianco nel sito web.", correct: false },
+                { text: "Aprire una pagina su ogni social network esistente.", correct: false },
+                { text: "Comprare 1000 link da siti stranieri.", correct: false }
+            ],
+            rationale: "Per le ricerche locali, il Profilo dell'attività è spesso la prima cosa che gli utenti vedono su Maps, ancor prima del sito."
+        },
+        {
+            text: "I tuoi clienti navigano spesso da smartphone. Perché Google considera la versione mobile del tuo sito più importante di quella desktop?",
+            options: [
+                { text: "Perché gli schermi dei telefoni sono più piccoli e facili da leggere.", correct: false },
+                { text: "Con il 'Mobile-First Indexing', Google usa la versione mobile per decidere il posizionamento nei risultati di ricerca.", correct: true },
+                { text: "Google penalizza i siti che hanno anche una versione per computer.", correct: false },
+                { text: "Perché le app sono più importanti dei siti web.", correct: false }
+            ],
+            rationale: "Poiché la maggior parte delle ricerche avviene da mobile, Google valuta la qualità del tuo sito basandosi su come appare su uno smartphone."
+        },
+        {
+            text: "Stai scrivendo i testi per il tuo sito. Quale approccio alle parole chiave è più efficace per una piccola/media impresa?",
+            options: [
+                { text: "Usare parole generiche come 'Scarpe' o 'Avvocato' per avere più traffico possibile.", correct: false },
+                { text: "Puntare su parole chiave specifiche ('long-tail') come 'Scarpe da running ortopediche a Milano'.", correct: true },
+                { text: "Ripetere la parola chiave 'vendita' 50 volte in ogni pagina.", correct: false },
+                { text: "Non scrivere testo, usare solo immagini accattivanti.", correct: false }
+            ],
+            rationale: "Le ricerche specifiche hanno meno concorrenza e chi le effettua ha un'intenzione di acquisto molto più alta."
+        },
+        {
+            text: "Un cliente cerca un servizio che offri e vede il tuo sito nei risultati. Cosa lo convince a cliccare sul tuo risultato invece che su quello di un concorrente?",
+            options: [
+                { text: "Il numero di immagini presenti nella pagina.", correct: false },
+                { text: "Il Meta Title e la Meta Description (il titolo blu e il testo descrittivo sotto).", correct: true },
+                { text: "Il nome del file HTML della pagina.", correct: false },
+                { text: "I codici di programmazione usati per costruire il sito.", correct: false }
+            ],
+            rationale: "Questi sono la tua 'vetrina' su Google. Un testo persuasivo qui aumenta il CTR (Click-Through Rate)."
+        },
+        {
+            text: "Perché le recensioni dei clienti sono un fattore di posizionamento SEO, oltre che di reputazione?",
+            options: [
+                { text: "Google le usa per verificare se paghi le tasse.", correct: false },
+                { text: "Le recensioni non influenzano la SEO, servono solo all'ego dell'imprenditore.", correct: false },
+                { text: "Generano contenuti freschi e segnali di fiducia che Google usa per capire se l'attività è attiva e apprezzata.", correct: true },
+                { text: "Perché le recensioni contengono sempre le password dei clienti.", correct: false }
+            ],
+            rationale: "Google premia le attività che mostrano vitalità e apprezzamento da parte degli utenti reali."
+        },
+        {
+            text: "Il tuo sito web ci mette 8 secondi a caricarsi. Qual è la conseguenza più probabile per il tuo business?",
+            options: [
+                { text: "I clienti apprezzeranno l'attesa perché significa che il sito è ricco di contenuti.", correct: false },
+                { text: "Google lo posizionerà meglio perché gli utenti passano più tempo 'sulla pagina'.", correct: false },
+                { text: "Alto tasso di abbandono (utenti che escono subito) e peggior posizionamento su Google.", correct: true },
+                { text: "Nessuna conseguenza, la velocità riguarda solo i siti di videogiochi.", correct: false }
+            ],
+            rationale: "La velocità è un fattore di ranking. Un sito lento perde clienti prima ancora che vedano il prodotto."
+        },
+        {
+            text: "Cosa significa 'ottimizzare le immagini' per il web?",
+            options: [
+                { text: "Usare solo foto scattate da fotografi professionisti.", correct: false },
+                { text: "Ridurne il peso (KB) per non rallentare il sito e rinominare i file (es. 'pizza.jpg' invece di 'IMG_1234.jpg').", correct: true },
+                { text: "Stampare le immagini e scansionarle.", correct: false },
+                { text: "Nascondere le immagini ai visitatori da mobile.", correct: false }
+            ],
+            rationale: "Immagini leggere velocizzano il sito, e nomi file descrittivi aiutano Google a capire cosa c'è nell'immagine."
+        },
+        {
+            text: "Cos'è un 'Backlink' e perché dovresti volerne uno da un sito autorevole del tuo settore?",
+            options: [
+                { text: "È un link che rimanda alla home page del sito da cui provieni.", correct: false },
+                { text: "È un collegamento dal sito di qualcun altro verso il tuo; funge da 'voto di fiducia' per Google.", correct: true },
+                { text: "È un link che metti nel footer del tuo sito per collegarti ai tuoi partner.", correct: false },
+                { text: "È un virus informatico da evitare.", correct: false }
+            ],
+            rationale: "Se siti affidabili parlano di te e ti linkano, Google deduce che anche tu sei affidabile e meriti più visibilità."
+        },
+        {
+            text: "Quale strumento gratuito dovresti chiedere al tuo tecnico di installare per sapere esattamente cosa cercano gli utenti per arrivare sul tuo sito?",
+            options: [
+                { text: "Un contatore visite visibile a tutti nel footer.", correct: false },
+                { text: "Google Search Console.", correct: true },
+                { text: "Photoshop.", correct: false },
+                { text: "La barra dei preferiti del browser.", correct: false }
+            ],
+            rationale: "Search Console è l'unico strumento che ti dice con quali parole chiave il tuo sito è apparso su Google e quanti clic ha ricevuto."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    const quizContainer = document.getElementById('quiz-container');
+    const introScreen = document.getElementById('intro-screen');
+    const resultsScreen = document.getElementById('results-screen');
+    const progressBar = document.getElementById('progress');
+
+    function startQuiz() {
+        introScreen.style.display = 'none';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (currentQuestion >= questions.length) {
+            showResults();
+            return;
+        }
+
+        hasAnswered = false;
+        const q = questions[currentQuestion];
+        
+        // Update Progress
+        const progress = (currentQuestion / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        // Generate HTML
+        let html = `
+            <div class="question-card active">
+                <div style="color: var(--text-light); margin-bottom: 0.5rem; font-size: 0.9rem;">
+                    Domanda ${currentQuestion + 1} di ${questions.length}
+                </div>
+                <div class="question-text">${q.text}</div>
+                <div class="options-grid">
+        `;
+
+        q.options.forEach((opt, index) => {
+            html += `
+                <button class="option-btn" onclick="checkAnswer(${index}, this)">
+                    ${opt.text}
+                </button>
+            `;
+        });
+
+        html += `
+                </div>
+                <div class="feedback" id="feedback-area">
+                    <h4>Spiegazione</h4>
+                    <p id="rationale-text"></p>
+                    <div style="text-align: right; margin-top: 1rem;">
+                        <button class="btn" onclick="nextQuestion()">
+                            ${currentQuestion === questions.length - 1 ? 'Vedi Risultati' : 'Prossima Domanda'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        quizContainer.innerHTML = html;
+    }
+
+    function checkAnswer(selectedIndex, btnElement) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const q = questions[currentQuestion];
+        const isCorrect = q.options[selectedIndex].correct;
+        const options = document.querySelectorAll('.option-btn');
+        const feedbackArea = document.getElementById('feedback-area');
+        const rationaleText = document.getElementById('rationale-text');
+
+        // Show correct/incorrect styles
+        options.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (q.options[idx].correct) {
+                btn.classList.add('correct');
+            } else if (idx === selectedIndex && !isCorrect) {
+                btn.classList.add('wrong');
+            }
+        });
+
+        if (isCorrect) score++;
+
+        // Show feedback
+        rationaleText.textContent = q.rationale;
+        feedbackArea.classList.add('show');
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        renderQuestion();
+    }
+
+    function showResults() {
+        quizContainer.innerHTML = '';
+        progressBar.style.width = '100%';
+        resultsScreen.style.display = 'block';
+        
+        const finalScore = Math.round((score / questions.length) * 100);
+        document.getElementById('final-score').textContent = finalScore;
+        
+        const messageEl = document.getElementById('results-message');
+        const detailsEl = document.getElementById('results-details');
+
+        if (finalScore >= 90) {
+            messageEl.textContent = "Eccellente!";
+            detailsEl.textContent = "Hai una conoscenza solida della SEO. La tua strategia è in ottime mani.";
+        } else if (finalScore >= 70) {
+            messageEl.textContent = "Molto Bene";
+            detailsEl.textContent = "Conosci i fondamentali, ma c'è qualche dettaglio tecnico da affinare.";
+        } else if (finalScore >= 50) {
+            messageEl.textContent = "Buon Inizio";
+            detailsEl.textContent = "Hai le basi, ma potresti perdere opportunità importanti. Rivedi le risposte sbagliate.";
+        } else {
+            messageEl.textContent = "C'è da Lavorare";
+            detailsEl.textContent = "La SEO può sembrare complessa. Usa questo audit come punto di partenza per migliorare.";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        resultsScreen.style.display = 'none';
+        renderQuestion();
+    }
+</script>
+
+</body>
+</html>

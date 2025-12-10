@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Comunicazione Digitale</title>
+    <style>
+        :root {
+            --primary: #0d9488; /* Teal */
+            --primary-dark: #0f766e;
+            --success: #16a34a;
+            --error: #dc2626;
+            --background: #f0fdfa;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--background);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            margin-top: 0.5rem;
+            font-weight: normal;
+        }
+
+        .quiz-content {
+            padding: 2rem;
+            flex-grow: 1;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            width: 100%;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            padding: 1rem 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #ccfbf1;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: #ccfbf1;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: #dcfce7;
+            color: #14532d;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--error);
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background: #f1f5f9;
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .feedback h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+        }
+
+        .navigation {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        /* Results Screen */
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 2rem;
+            font-size: 3rem;
+            font-weight: bold;
+            box-shadow: 0 10px 15px -3px rgba(13, 148, 136, 0.3);
+        }
+
+        .score-label {
+            font-size: 1rem;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+
+        .results-message {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .results-details {
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .quiz-content { padding: 1.5rem; }
+            header { padding: 1.5rem; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+    
+    <header>
+        <h1>Comunicazione Digitale</h1>
+        <div class="subtitle">Testa le tue abilità di storytelling e strategia web</div>
+    </header>
+
+    <div class="quiz-content">
+        <!-- Intro Screen -->
+        <div id="intro-screen" style="text-align: center;">
+            <p>Sai parlare al tuo pubblico o stai solo facendo rumore?<br>Scopri se la tua strategia di comunicazione è efficace.</p>
+            <p><strong>10 Domande</strong> • Feedback immediato</p>
+            <button class="btn" onclick="startQuiz()" style="margin-top: 1rem;">Inizia il Test</button>
+        </div>
+
+        <!-- Question Container -->
+        <div id="quiz-container"></div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="results-screen">
+            <div class="score-circle">
+                <span id="final-score">0</span>
+                <span class="score-label">%</span>
+            </div>
+            <h2 class="results-message" id="results-message"></h2>
+            <p class="results-details" id="results-details"></p>
+            <button class="btn" onclick="restartQuiz()">Ricomincia Test</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            text: "Nella comunicazione digitale, cosa si intende per 'Tone of Voice' (ToV)?",
+            options: [
+                { text: "Il volume dell'audio nei video promozionali.", correct: false },
+                { text: "La personalità, lo stile e l'atteggiamento con cui il brand parla al suo pubblico.", correct: true },
+                { text: "La frequenza con cui vengono pubblicati i post sui social media.", correct: false },
+                { text: "La scelta dei colori del logo aziendale.", correct: false }
+            ],
+            rationale: "Il ToV è fondamentale per rendere il brand riconoscibile e coerente, creando una connessione umana con l'utente."
+        },
+        {
+            text: "Cos'è una 'Call to Action' (CTA) e perché è cruciale?",
+            options: [
+                { text: "È un invito esplicito all'utente a compiere un'azione (es. 'Prenota ora', 'Scopri di più').", correct: true },
+                { text: "È un pulsante di emergenza per contattare l'assistenza tecnica.", correct: false },
+                { text: "È il titolo principale di un articolo di blog.", correct: false },
+                { text: "È un software per analizzare le statistiche.", correct: false }
+            ],
+            rationale: "Senza una CTA chiara, l'utente potrebbe apprezzare il contenuto ma non sapere cosa fare dopo, disperdendo il valore."
+        },
+        {
+            text: "Qual è la differenza tra 'Vanity Metrics' e metriche di reale coinvolgimento (Engagement)?",
+            options: [
+                { text: "Non c'è differenza, sono sinonimi.", correct: false },
+                { text: "Le Vanity Metrics sono a pagamento, l'Engagement è gratuito.", correct: false },
+                { text: "Le Vanity Metrics appagano l'ego (es. numero follower), l'Engagement misura l'interesse attivo.", correct: true },
+                { text: "L'Engagement riguarda solo le email.", correct: false }
+            ],
+            rationale: "Avere 10.000 follower che non interagiscono vale meno di averne 1.000 che commentano, salvano e acquistano."
+        },
+        {
+            text: "Nell'Email Marketing, quale elemento determina maggiormente il tasso di apertura (Open Rate)?",
+            options: [
+                { text: "Le immagini nel corpo della mail.", correct: false },
+                { text: "L'oggetto della mail (Subject Line).", correct: true },
+                { text: "La lunghezza del testo.", correct: false },
+                { text: "I link nel footer.", correct: false }
+            ],
+            rationale: "L'oggetto è la prima cosa che l'utente legge; se non convince, la mail viene cestinata senza essere aperta."
+        },
+        {
+            text: "Cosa si intende per 'Storytelling' applicato a un'impresa turistica o culturale?",
+            options: [
+                { text: "Inventare storie false per attirare clienti.", correct: false },
+                { text: "Raccontare esperienze e valori emozionali invece di elencare solo caratteristiche tecniche.", correct: true },
+                { text: "Scrivere testi molto lunghi e complessi.", correct: false },
+                { text: "Leggere fiabe ai bambini degli ospiti.", correct: false }
+            ],
+            rationale: "Le persone non comprano solo un letto o un biglietto, comprano l'emozione e la storia che vivranno."
+        },
+        {
+            text: "Chi è la 'Buyer Persona'?",
+            options: [
+                { text: "La persona che gestisce i pagamenti.", correct: false },
+                { text: "L'influencer che paghi per fare pubblicità.", correct: false },
+                { text: "Una rappresentazione fittizia del cliente ideale, basata su dati reali.", correct: true },
+                { text: "Un software di intelligenza artificiale.", correct: false }
+            ],
+            rationale: "Sapere a chi scrivi ti permette di usare il linguaggio e gli argomenti giusti per i loro bisogni specifici."
+        },
+        {
+            text: "Qual è la funzione principale delle immagini sui social media?",
+            options: [
+                { text: "Sostituire completamente il testo.", correct: false },
+                { text: "Catturare l'attenzione (Stop the Scroll) per invogliare a leggere il contenuto.", correct: true },
+                { text: "Riempire lo spazio vuoto.", correct: false },
+                { text: "Mostrare l'abilità del fotografo.", correct: false }
+            ],
+            rationale: "In un mare di contenuti, l'immagine è l'amo. Se non ferma lo scorrimento, il messaggio non verrà mai letto."
+        },
+        {
+            text: "Cosa sono i 'Microcopy' in un sito web?",
+            options: [
+                { text: "Le note legali in fondo alla pagina.", correct: false },
+                { text: "Brevi testi funzionali (es. etichette pulsanti, messaggi di errore) che guidano l'utente.", correct: true },
+                { text: "I post brevi su Twitter.", correct: false },
+                { text: "Testi copiati da altri siti.", correct: false }
+            ],
+            rationale: "I dettagli fanno la differenza: un pulsante con scritto 'Inizia il viaggio' converte meglio di 'Invia'."
+        },
+        {
+            text: "Come gestire una critica polemica pubblica?",
+            options: [
+                { text: "Cancellare subito il commento.", correct: false },
+                { text: "Rispondere con rabbia difendendosi.", correct: false },
+                { text: "Rispondere con garbo e trasparenza pubblicamente, poi spostare in privato.", correct: true },
+                { text: "Ignorare il commento.", correct: false }
+            ],
+            rationale: "La tua risposta pubblica serve a rassicurare gli altri clienti sulla tua professionalità e capacità di gestione."
+        },
+        {
+            text: "Perché è importante il piano editoriale?",
+            options: [
+                { text: "Per sapere cosa pubblicare solo quando si ha tempo.", correct: false },
+                { text: "Per mantenere costanza, coerenza strategica ed evitare lo stress.", correct: true },
+                { text: "Perché lo richiedono i social network.", correct: false },
+                { text: "Per copiare i concorrenti.", correct: false }
+            ],
+            rationale: "La comunicazione efficace è una maratona. La pianificazione garantisce una presenza costante e strategica."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    const quizContainer = document.getElementById('quiz-container');
+    const introScreen = document.getElementById('intro-screen');
+    const resultsScreen = document.getElementById('results-screen');
+    const progressBar = document.getElementById('progress');
+
+    function startQuiz() {
+        introScreen.style.display = 'none';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (currentQuestion >= questions.length) {
+            showResults();
+            return;
+        }
+
+        hasAnswered = false;
+        const q = questions[currentQuestion];
+        
+        // Update Progress
+        const progress = (currentQuestion / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        // Generate HTML
+        let html = `
+            <div class="question-card active">
+                <div style="color: var(--text-light); margin-bottom: 0.5rem; font-size: 0.9rem;">
+                    Domanda ${currentQuestion + 1} di ${questions.length}
+                </div>
+                <div class="question-text">${q.text}</div>
+                <div class="options-grid">
+        `;
+
+        q.options.forEach((opt, index) => {
+            html += `
+                <button class="option-btn" onclick="checkAnswer(${index}, this)">
+                    ${opt.text}
+                </button>
+            `;
+        });
+
+        html += `
+                </div>
+                <div class="feedback" id="feedback-area">
+                    <h4>Spiegazione</h4>
+                    <p id="rationale-text"></p>
+                    <div style="text-align: right; margin-top: 1rem;">
+                        <button class="btn" onclick="nextQuestion()">
+                            ${currentQuestion === questions.length - 1 ? 'Vedi Risultati' : 'Prossima Domanda'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        quizContainer.innerHTML = html;
+    }
+
+    function checkAnswer(selectedIndex, btnElement) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const q = questions[currentQuestion];
+        const isCorrect = q.options[selectedIndex].correct;
+        const options = document.querySelectorAll('.option-btn');
+        const feedbackArea = document.getElementById('feedback-area');
+        const rationaleText = document.getElementById('rationale-text');
+
+        options.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (q.options[idx].correct) {
+                btn.classList.add('correct');
+            } else if (idx === selectedIndex && !isCorrect) {
+                btn.classList.add('wrong');
+            }
+        });
+
+        if (isCorrect) score++;
+
+        rationaleText.textContent = q.rationale;
+        feedbackArea.classList.add('show');
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        renderQuestion();
+    }
+
+    function showResults() {
+        quizContainer.innerHTML = '';
+        progressBar.style.width = '100%';
+        resultsScreen.style.display = 'block';
+        
+        const finalScore = Math.round((score / questions.length) * 100);
+        document.getElementById('final-score').textContent = finalScore;
+        
+        const messageEl = document.getElementById('results-message');
+        const detailsEl = document.getElementById('results-details');
+
+        if (finalScore >= 90) {
+            messageEl.textContent = "Maestro della Comunicazione!";
+            detailsEl.textContent = "Hai una sensibilità eccellente per il linguaggio digitale. Sei pronto per strategie complesse.";
+        } else if (finalScore >= 70) {
+            messageEl.textContent = "Ottimo Lavoro";
+            detailsEl.textContent = "Conosci le regole del gioco. Affina i dettagli come il Microcopy e la gestione crisi per eccellere.";
+        } else if (finalScore >= 50) {
+            messageEl.textContent = "Buone Basi";
+            detailsEl.textContent = "Capisci i concetti generali, ma rischi di commettere errori di ingenuità. Rivedi le spiegazioni.";
+        } else {
+            messageEl.textContent = "C'è Potenziale";
+            detailsEl.textContent = "La comunicazione web ha regole proprie diverse dalla vita reale. È il momento di studiare i fondamentali.";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        resultsScreen.style.display = 'none';
+        renderQuestion();
+    }
+</script>
+
+</body>
+</html>

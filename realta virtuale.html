@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Realtà o Virtuale?</title>
+    <style>
+        :root {
+            --primary: #06b6d4; /* Cyan neon */
+            --primary-dark: #0891b2;
+            --secondary: #d946ef; /* Magenta neon */
+            --background: #0f172a; /* Dark blue/slate */
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --text-light: #94a3b8;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--background);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.15); /* Glow effect */
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header {
+            background: linear-gradient(90deg, #0f172a 0%, #164e63 100%);
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 2px solid var(--primary);
+            position: relative;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+            background: -webkit-linear-gradient(0deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            margin-top: 0.5rem;
+            font-weight: normal;
+        }
+
+        .quiz-content {
+            padding: 2rem;
+            flex-grow: 1;
+        }
+
+        /* Tech Progress Bar */
+        .progress-bar {
+            height: 4px;
+            background: #334155;
+            width: 100%;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .question-card {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: white;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: 1fr 1fr; /* Side by side buttons */
+        }
+
+        .option-btn {
+            padding: 1.5rem;
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            background: rgba(6, 182, 212, 0.05);
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .option-btn.btn-fiction {
+            border-color: var(--secondary);
+            color: var(--secondary);
+            background: rgba(217, 70, 239, 0.05);
+        }
+
+        .option-btn.btn-fiction:hover:not(:disabled) {
+            background: var(--secondary);
+            color: #000;
+            box-shadow: 0 0 15px var(--secondary);
+        }
+
+        /* Feedback States */
+        .option-btn.correct {
+            background: var(--success) !important;
+            color: white !important;
+            border-color: var(--success) !important;
+        }
+
+        .option-btn.wrong {
+            background: var(--card) !important;
+            color: #64748b !important;
+            border-color: #64748b !important;
+            opacity: 0.5;
+        }
+
+        .feedback {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .feedback h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .btn-next {
+            background: var(--text);
+            color: var(--background);
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+            float: right;
+        }
+
+        .btn-next:hover {
+            background: var(--primary);
+        }
+
+        /* Results Screen */
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+            margin-bottom: 1rem;
+        }
+
+        .expert-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+    
+    <header>
+        <h1>Realtà o Virtuale?</h1>
+        <div class="subtitle">Tecnologie Immersive e AI nel Turismo</div>
+    </header>
+
+    <div class="quiz-content">
+        <!-- Intro Screen -->
+        <div id="intro-screen" style="text-align: center;">
+            <p style="font-size: 1.2rem; margin-bottom: 2rem;">
+                Viviamo nel futuro o è solo fantascienza?<br>
+                Metti alla prova la tua conoscenza delle tecnologie turistiche più avanzate.
+            </p>
+            <button class="option-btn" onclick="startQuiz()" style="width: auto; padding: 1rem 3rem;">INIZIA SCANSIONE</button>
+        </div>
+
+        <!-- Question Container -->
+        <div id="quiz-container"></div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="results-screen">
+            <div class="score-display" id="final-score">0/10</div>
+            <h2 id="results-message">Analisi Completata</h2>
+            <p id="results-details"></p>
+            
+            <div class="expert-card">
+                <h3 style="color: var(--secondary); margin-top: 0;">🚀 I tuoi esperti di riferimento:</h3>
+                <p>Vuoi portare queste innovazioni nella tua attività? Approfitta delle consulenze oggi con:</p>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 0.5rem;">🕶️ <strong>Ivan Tonini</strong> - Tecnologie Immersive e AI</li>
+                    <li style="margin-bottom: 0.5rem;">📈 <strong>Alessandro Vagnozzi</strong> - Marketing Innovativo</li>
+                </ul>
+            </div>
+
+            <button class="btn-next" onclick="restartQuiz()" style="float: none; margin-top: 2rem;">Riavvia Sistema</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Definiamo i tipi di risposta per lo stile dei bottoni
+    const REALITY = "Realtà (Esiste già)";
+    const FICTION = "Fantascienza (Non ancora)";
+
+    const questions = [
+        {
+            text: "Camerieri Robot che portano i piatti al tavolo e sbarazzano autonomamente.",
+            answer: REALITY,
+            rationale: "Esistono già e sono diffusi (es. BellaBot). In molti ristoranti, anche in Italia, i robot 'gatto' portano i piatti per aiutare lo staff."
+        },
+        {
+            text: "Menu Olografici 3D che ti mostrano il piatto sul tavolo prima di ordinare (senza occhiali).",
+            answer: REALITY,
+            rationale: "Tecnologie come 'Kabaq' o proiettori specifici permettono di visualizzare il cibo in AR scansionando un QR code o tramite proiezioni sul tavolo."
+        },
+        {
+            text: "Download dei Ricordi: scaricare la memoria della vacanza dal cervello su una chiavetta USB.",
+            answer: FICTION,
+            rationale: "Purtroppo (o per fortuna?) siamo ancora nel campo di Black Mirror. Non è possibile scaricare i ricordi umani."
+        },
+        {
+            text: "Specchi Smart in hotel che permettono di provare vestiti virtualmente e mostrano le news.",
+            answer: REALITY,
+            rationale: "Gli specchi intelligenti sono realtà nel retail e nell'hospitality di lusso, permettendo 'virtual try-on' e info concierge."
+        },
+        {
+            text: "Traduzione simultanea universale tramite auricolari in tempo reale.",
+            answer: REALITY,
+            rationale: "Dispositivi come Google Pixel Buds o Timekettle offrono traduzioni quasi istantanee, abbattendo le barriere linguistiche."
+        },
+        {
+            text: "Teletrasporto Quantistico di esseri umani da un hotel all'altro.",
+            answer: FICTION,
+            rationale: "Il teletrasporto di materia complessa come un essere umano è fisicamente impossibile con le tecnologie attuali."
+        },
+        {
+            text: "Visita dell'hotel o della destinazione nel Metaverso prima della prenotazione.",
+            answer: REALITY,
+            rationale: "Molte catene alberghiere e destinazioni turistiche hanno creato 'gemelli digitali' per permettere visite virtuali immersive pre-acquisto."
+        },
+        {
+            text: "Valigia autonoma che segue il proprietario in aeroporto senza essere trascinata.",
+            answer: REALITY,
+            rationale: "Esistono valigie robotiche (es. Ovis, Travelmate) che usano sensori e AI per seguire l'utente evitando ostacoli."
+        },
+        {
+            text: "Hotel spaziali in orbita aperti ai turisti oggi.",
+            answer: FICTION,
+            rationale: "Ci sono progetti in corso (come la Voyager Station), ma ad oggi non è possibile fare il check-in in un hotel orbitante."
+        },
+        {
+            text: "Chatbot AI che organizza l'intero itinerario di viaggio in secondi.",
+            answer: REALITY,
+            rationale: "Strumenti basati su ChatGPT e agenti di viaggio AI possono creare itinerari dettagliati istantaneamente."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    const quizContainer = document.getElementById('quiz-container');
+    const introScreen = document.getElementById('intro-screen');
+    const resultsScreen = document.getElementById('results-screen');
+    const progressBar = document.getElementById('progress');
+
+    function startQuiz() {
+        introScreen.style.display = 'none';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (currentQuestion >= questions.length) {
+            showResults();
+            return;
+        }
+
+        hasAnswered = false;
+        const q = questions[currentQuestion];
+        
+        // Update Progress
+        const progress = (currentQuestion / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        // Generate HTML
+        let html = `
+            <div class="question-card active">
+                <div style="color: var(--primary); margin-bottom: 0.5rem; font-size: 0.9rem; text-align: center; text-transform: uppercase; letter-spacing: 1px;">
+                    Livello Tecnologico ${currentQuestion + 1}/${questions.length}
+                </div>
+                <div class="question-text">${q.text}</div>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('${REALITY}', this)">${REALITY}</button>
+                    <button class="option-btn btn-fiction" onclick="checkAnswer('${FICTION}', this)">${FICTION}</button>
+                </div>
+                <div class="feedback" id="feedback-area">
+                    <h4 id="feedback-title"></h4>
+                    <p id="rationale-text"></p>
+                    <button class="btn-next" onclick="nextQuestion()">
+                        ${currentQuestion === questions.length - 1 ? 'ANALISI DATI >>' : 'PROSSIMO LIVELLO >>'}
+                    </button>
+                    <div style="clear:both;"></div>
+                </div>
+            </div>
+        `;
+
+        quizContainer.innerHTML = html;
+    }
+
+    function checkAnswer(selectedAnswer, btnElement) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const q = questions[currentQuestion];
+        const isCorrect = selectedAnswer === q.answer;
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const rationaleText = document.getElementById('rationale-text');
+        const allBtns = document.querySelectorAll('.option-btn');
+
+        // Disable all buttons
+        allBtns.forEach(btn => {
+            btn.disabled = true;
+            // Highlight correct answer
+            if (btn.innerText === q.answer) {
+                btn.classList.add('correct');
+            } else {
+                btn.classList.add('wrong');
+            }
+        });
+
+        if (isCorrect) {
+            score++;
+            feedbackTitle.innerText = "CORRETTO";
+            feedbackTitle.style.color = "var(--success)";
+        } else {
+            feedbackTitle.innerText = "ERRATO";
+            feedbackTitle.style.color = "var(--error)";
+        }
+
+        rationaleText.innerText = q.rationale;
+        feedbackArea.classList.add('show');
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        renderQuestion();
+    }
+
+    function showResults() {
+        quizContainer.innerHTML = '';
+        progressBar.style.width = '100%';
+        resultsScreen.style.display = 'block';
+        
+        document.getElementById('final-score').innerText = `${score}/10`;
+        
+        const messageEl = document.getElementById('results-message');
+        const detailsEl = document.getElementById('results-details');
+
+        if (score >= 8) {
+            messageEl.innerText = "Visionario Digitale";
+            detailsEl.innerText = "Sei già nel futuro! Conosci perfettamente le potenzialità della tecnologia odierna.";
+        } else if (score >= 5) {
+            messageEl.innerText = "Esploratore Tech";
+            detailsEl.innerText = "Hai una buona idea di cosa esiste, ma alcune innovazioni ti hanno sorpreso.";
+        } else {
+            messageEl.innerText = "Turista Analogico";
+            detailsEl.innerText = "Il futuro corre veloce! Molte cose che credevi impossibili sono già qui.";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        resultsScreen.style.display = 'none';
+        renderQuestion();
+    }
+</script>
+
+</body>
+</html>

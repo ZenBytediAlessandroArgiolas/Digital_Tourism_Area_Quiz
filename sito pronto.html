@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Web 2025: Il tuo sito è pronto?</title>
+    <style>
+        :root {
+            --primary: #3b82f6; /* Modern Blue */
+            --primary-dark: #1d4ed8;
+            --accent: #f59e0b; /* Amber for warnings/highlights */
+            --background: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--background);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #1e293b;
+            color: white;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .badge-2025 {
+            background: var(--accent);
+            color: #000;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .quiz-content {
+            padding: 2rem;
+            flex-grow: 1;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            height: 6px;
+            background: #e2e8f0;
+            width: 100%;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Question Cards */
+        .question-card {
+            display: none;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        .category-tag {
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--text);
+            line-height: 1.3;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            padding: 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+            font-size: 1.05rem;
+            transition: all 0.2s;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        /* Status Colors for Feedback */
+        .option-btn.good {
+            border-color: var(--success);
+            background: #ecfdf5;
+            color: #064e3b;
+        }
+
+        .option-btn.bad {
+            border-color: var(--error);
+            background: #fef2f2;
+            color: #7f1d1d;
+        }
+        
+        .option-btn.neutral {
+            border-color: var(--accent);
+            background: #fffbeb;
+            color: #78350f;
+        }
+
+        .score-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 12px;
+            border: 2px solid #cbd5e1;
+            flex-shrink: 0;
+        }
+        
+        .option-btn.good .score-circle { background: var(--success); border-color: var(--success); }
+        .option-btn.bad .score-circle { background: var(--error); border-color: var(--error); }
+        .option-btn.neutral .score-circle { background: var(--accent); border-color: var(--accent); }
+
+        .feedback {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background: #f1f5f9;
+            border-left: 5px solid var(--primary);
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .btn-next {
+            background: var(--text);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            float: right;
+            transition: background 0.2s;
+        }
+
+        .btn-next:hover {
+            background: var(--primary);
+        }
+
+        /* Results Screen */
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .final-score-box {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .checklist {
+            text-align: left;
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .checklist h3 { margin-top: 0; font-size: 1rem; text-transform: uppercase; color: var(--text-light); }
+        
+        .checklist ul { padding-left: 1.2rem; }
+        .checklist li { margin-bottom: 0.5rem; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (max-width: 600px) {
+            .quiz-content { padding: 1.5rem; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-container">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+    
+    <header>
+        <span class="badge-2025">Standard 2025</span>
+        <h1>Il tuo Sito è Pronto?</h1>
+        <div class="subtitle">Accessibilità, Velocità e Nuove Normative</div>
+    </header>
+
+    <div class="quiz-content">
+        <!-- Intro Screen -->
+        <div id="intro-screen" style="text-align: center;">
+            <p style="font-size: 1.1rem; color: var(--text-light); margin-bottom: 2rem;">
+                Il web sta cambiando velocemente. Tra l'European Accessibility Act in arrivo e i nuovi Core Web Vitals di Google, molti siti rischiano di diventare obsoleti o illegali nel 2025.<br><br>
+                <strong>Fai questo check-up rapido in 10 punti.</strong>
+            </p>
+            <button class="btn-next" onclick="startQuiz()" style="float: none; font-size: 1.1rem; padding: 1rem 2.5rem;">Inizia Audit</button>
+        </div>
+
+        <!-- Question Container -->
+        <div id="quiz-container"></div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="results-screen">
+            <div class="final-score-box" id="final-score">0/100</div>
+            <h2 id="result-title" class="result-title"></h2>
+            <p id="result-desc" style="color: var(--text-light);"></p>
+            
+            <div class="checklist">
+                <h3>� Aree di Intervento Prioritarie:</h3>
+                <ul id="action-list">
+                    <!-- Dinamicamente riempito -->
+                </ul>
+            </div>
+
+            <p style="font-size: 0.9rem; color: var(--text-light);">
+                Consiglio: Mostra questo risultato a <strong>Alessandro Argiolas</strong> per un piano di aggiornamento tecnico.
+            </p>
+
+            <button class="btn-next" onclick="restartQuiz()" style="float: none; background: #cbd5e1; color: #334155;">Ricomincia Audit</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /*
+      Punteggi:
+      Good = 10 punti
+      Neutral = 5 punti
+      Bad = 0 punti
+    */
+
+    const questions = [
+        {
+            category: "⚖️ Legale & Accessibilità",
+            text: "Giugno 2025: Entra in vigore l'European Accessibility Act. Il tuo sito è navigabile interamente senza mouse (solo tastiera)?",
+            options: [
+                { text: "Assolutamente sì, è conforme WCAG 2.1.", score: 10, type: "good" },
+                { text: "Non ne ho idea / Non credo.", score: 0, type: "bad" },
+                { text: "Solo alcune pagine.", score: 5, type: "neutral" }
+            ],
+            advice: "L'accessibilità non è più opzionale. Dal 2025 molti siti commerciali rischiano sanzioni se non accessibili a disabili."
+        },
+        {
+            category: "⚡ Performance",
+            text: "Core Web Vitals: Quanto tempo impiega il tuo sito a diventare 'interattivo' su uno smartphone 4G?",
+            options: [
+                { text: "Meno di 2.5 secondi (è istantaneo).", score: 10, type: "good" },
+                { text: "Tra 3 e 5 secondi (si nota il caricamento).", score: 5, type: "neutral" },
+                { text: "Più di 5 secondi (devo aspettare).", score: 0, type: "bad" }
+            ],
+            advice: "Google penalizza i siti lenti. La velocità è il primo fattore di conversione."
+        },
+        {
+            category: "🍪 Privacy",
+            text: "Hai implementato la 'Google Consent Mode v2' obbligatoria da Marzo 2024?",
+            options: [
+                { text: "Sì, il banner cookie è aggiornato e certificato.", score: 10, type: "good" },
+                { text: "Ho un banner cookie vecchio / gratuito.", score: 0, type: "bad" },
+                { text: "Cos'è la Consent Mode v2?", score: 0, type: "bad" }
+            ],
+            advice: "Senza Consent Mode v2, Google Ads e Analytics smettono di tracciare le conversioni correttamente."
+        },
+        {
+            category: "📱 Mobile Experience",
+            text: "Se apri il tuo sito dal telefono, devi mai 'pizzicare' lo schermo per leggere o cliccare?",
+            options: [
+                { text: "No, tutto è perfettamente adattato e leggibile.", score: 10, type: "good" },
+                { text: "Sì, a volte i pulsanti sono troppo piccoli o vicini.", score: 0, type: "bad" }
+            ],
+            advice: "Il 'Responsive Design' è la base. Un sito non mobile-friendly oggi è invisibile."
+        },
+        {
+            category: "🖼️ Tecnologia Immagini",
+            text: "Che formato di immagini usa prevalentemente il tuo sito?",
+            options: [
+                { text: "Formati Next-Gen (WebP, AVIF).", score: 10, type: "good" },
+                { text: "JPG e PNG standard.", score: 5, type: "neutral" },
+                { text: "Foto caricate direttamente dal telefono (pesanti MB).", score: 0, type: "bad" }
+            ],
+            advice: "WebP riduce il peso delle immagini del 30-50% mantenendo la qualità. Fondamentale per la velocità."
+        },
+        {
+            category: "🔒 Sicurezza",
+            text: "Vedi il lucchetto (HTTPS) nella barra degli indirizzi senza avvisi di 'Non sicuro'?",
+            options: [
+                { text: "Sì, certificato SSL attivo e valido.", score: 10, type: "good" },
+                { text: "No, o a volte esce 'Non sicuro'.", score: 0, type: "bad" }
+            ],
+            advice: "L'HTTPS è obbligatorio per la fiducia degli utenti e per il ranking Google."
+        },
+        {
+            category: "🤖 AI & Contenuti",
+            text: "Come sono stati scritti i testi del tuo sito?",
+            options: [
+                { text: "Scritti da professionisti (o AI revisionata da umani).", score: 10, type: "good" },
+                { text: "Copiati da altri siti o generati da AI senza controllo.", score: 0, type: "bad" },
+                { text: "Scritti da me anni fa e mai aggiornati.", score: 5, type: "neutral" }
+            ],
+            advice: "Google (aggiornamento EEAT) premia l'esperienza e l'autorevolezza umana. I contenuti spam AI vengono penalizzati."
+        },
+        {
+            category: "🔍 SEO Tecnico",
+            text: "I tuoi 'Dati Strutturati' (Schema.org) sono presenti?",
+            options: [
+                { text: "Sì, Google capisce se sono un evento, un prodotto o una ricetta.", score: 10, type: "good" },
+                { text: "Non so cosa siano.", score: 0, type: "bad" }
+            ],
+            advice: "I dati strutturati aiutano Google a mostrare 'rich snippet' (stelle, prezzi, eventi) nei risultati."
+        },
+        {
+            category: "🌍 Sostenibilità Web",
+            text: "Sai che un sito 'pesante' inquina? Il tuo hosting è Green o il sito è ottimizzato?",
+            options: [
+                { text: "Sì, ho un hosting green o il sito è super leggero.", score: 10, type: "good" },
+                { text: "Non ci ho mai pensato.", score: 5, type: "neutral" }
+            ],
+            advice: "La sostenibilità digitale sta diventando un fattore di scelta per molti consumatori consapevoli."
+        },
+        {
+            category: "🎨 User Experience (UX)",
+            text: "Quando un utente compila un modulo contatti, riceve un feedback immediato e chiaro?",
+            options: [
+                { text: "Sì, pagina di ringraziamento e email di conferma.", score: 10, type: "good" },
+                { text: "Appare solo una scritta piccola 'inviato'.", score: 5, type: "neutral" },
+                { text: "A volte non si capisce se è partito.", score: 0, type: "bad" }
+            ],
+            advice: "La UX (esperienza utente) determina se un visitatore diventa cliente o se ne va frustrato."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let totalScore = 0;
+    let hasAnswered = false;
+    let actionItems = [];
+
+    const quizContainer = document.getElementById('quiz-container');
+    const introScreen = document.getElementById('intro-screen');
+    const resultsScreen = document.getElementById('results-screen');
+    const progressBar = document.getElementById('progress');
+
+    function startQuiz() {
+        introScreen.style.display = 'none';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (currentQuestion >= questions.length) {
+            showResults();
+            return;
+        }
+
+        hasAnswered = false;
+        const q = questions[currentQuestion];
+        
+        // Update Progress
+        const progress = (currentQuestion / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        // Generate HTML
+        let html = `
+            <div class="question-card active">
+                <span class="category-tag">${q.category}</span>
+                <div class="question-text">${q.text}</div>
+                <div class="options-grid">
+        `;
+
+        q.options.forEach((opt, index) => {
+            html += `
+                <button class="option-btn" onclick="checkAnswer(${index}, this, '${opt.type}', ${opt.score})">
+                    <div class="score-circle"></div>
+                    ${opt.text}
+                </button>
+            `;
+        });
+
+        html += `
+                </div>
+                <div class="feedback" id="feedback-area">
+                    <p style="font-weight:bold; margin-bottom:0.5rem;">💡 L'Esperto dice:</p>
+                    <p>${q.advice}</p>
+                    <button class="btn-next" onclick="nextQuestion()">
+                        ${currentQuestion === questions.length - 1 ? 'Vedi Risultato' : 'Prossima Domanda'}
+                    </button>
+                    <div style="clear:both;"></div>
+                </div>
+            </div>
+        `;
+
+        quizContainer.innerHTML = html;
+    }
+
+    function checkAnswer(selectedIndex, btnElement, type, score) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const q = questions[currentQuestion];
+        const feedbackArea = document.getElementById('feedback-area');
+        const allBtns = document.querySelectorAll('.option-btn');
+
+        // Update score
+        totalScore += score;
+
+        // If bad or neutral, add to action items
+        if (type === 'bad' || type === 'neutral') {
+            actionItems.push(q.category);
+        }
+
+        // Visual feedback
+        allBtns.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === selectedIndex) {
+                btn.classList.add(type);
+            } else {
+                btn.style.opacity = '0.5';
+            }
+        });
+
+        feedbackArea.classList.add('show');
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        renderQuestion();
+    }
+
+    function showResults() {
+        quizContainer.innerHTML = '';
+        progressBar.style.width = '100%';
+        resultsScreen.style.display = 'block';
+        
+        document.getElementById('final-score').textContent = `${totalScore}/100`;
+        
+        const titleEl = document.getElementById('result-title');
+        const descEl = document.getElementById('result-desc');
+        const listEl = document.getElementById('action-list');
+
+        // Logic results
+        if (totalScore >= 90) {
+            titleEl.textContent = "Sito Future-Proof! 🚀";
+            titleEl.style.color = "var(--success)";
+            descEl.textContent = "Il tuo sito è in ottima salute e pronto per le sfide del 2025. Continua così!";
+        } else if (totalScore >= 60) {
+            titleEl.textContent = "Buono, ma aggiornabile ⚠️";
+            titleEl.style.color = "var(--accent)";
+            descEl.textContent = "Hai delle buone basi, ma rischi di rimanere indietro su alcuni standard critici (come l'accessibilità o la privacy).";
+        } else {
+            titleEl.textContent = "A Rischio Obsolescenza 🚨";
+            titleEl.style.color = "var(--error)";
+            descEl.textContent = "Il sito necessita di un intervento tecnico urgente per non perdere visibilità e rischiare sanzioni nel 2025.";
+        }
+
+        // Fill Action List
+        if (actionItems.length === 0) {
+            listEl.innerHTML = "<li>✅ Nessuna criticità rilevata! Ottimo lavoro.</li>";
+        } else {
+            // Remove duplicates just in case and limit list
+            let uniqueItems = [...new Set(actionItems)];
+            let htmlList = "";
+            uniqueItems.forEach(item => {
+                htmlList += `<li>Rivedere: <strong>${item}</strong></li>`;
+            });
+            listEl.innerHTML = htmlList;
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        totalScore = 0;
+        actionItems = [];
+        resultsScreen.style.display = 'none';
+        renderQuestion();
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Che Animale Digitale Sei?</title>
+    <style>
+        :root {
+            --primary: #8b5cf6; /* Viola per innovazione/creatività */
+            --primary-dark: #7c3aed;
+            --secondary: #10b981;
+            --background: #fdf2f8; /* Tinta leggera */
+            --card: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: linear-gradient(135deg, #fdf2f8 0%, #ede9fe 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%);
+            transform: rotate(45deg);
+        }
+
+        h1 { margin: 0; font-size: 2rem; position: relative; }
+        .subtitle { opacity: 0.9; margin-top: 0.5rem; font-weight: normal; font-size: 1.1rem; position: relative; }
+
+        .quiz-content { padding: 2rem; flex-grow: 1; }
+
+        /* Progress Bar Stile "Caricamento" */
+        .progress-container {
+            height: 8px;
+            background: #e5e7eb;
+            width: 100%;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-card { display: none; animation: slideIn 0.5s ease; }
+        .question-card.active { display: block; }
+
+        .question-text {
+            font-size: 1.3rem; /* Slightly smaller to fit more text if needed */
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: #111827;
+            text-align: center;
+        }
+
+        .options-grid { display: flex; flex-direction: column; gap: 1rem; }
+
+        .option-btn {
+            padding: 1.25rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: #f5f3ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Results Screen */
+        .results-screen { display: none; text-align: center; padding: 1rem; }
+        
+        .animal-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+
+        .result-title { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
+        .result-desc { font-size: 1.1rem; color: var(--text-light); margin-bottom: 2rem; line-height: 1.8; }
+        
+        .expert-box {
+            background: #f0fdf4;
+            border: 2px solid #bbf7d0;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+            text-align: left;
+        }
+        
+        .expert-box h3 { margin-top: 0; color: #166534; display: flex; align-items: center; gap: 0.5rem; }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, background 0.2s;
+            margin-top: 1rem;
+            box-shadow: 0 4px 14px 0 rgba(139, 92, 246, 0.39);
+        }
+
+        .btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-container">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+    
+    <header>
+        <h1>Che Animale Digitale Sei?</h1>
+        <div class="subtitle">Scopri il tuo stile di innovazione nel turismo</div>
+    </header>
+
+    <div class="quiz-content">
+        <!-- Intro Screen -->
+        <div id="intro-screen" style="text-align: center;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">🦁 🦉 🦅 🐢</div>
+            <p style="font-size: 1.2rem; color: var(--text-light);">
+                Sei un predatore di nuove tecnologie o preferisci la sicurezza della tradizione?<br>
+                Rispondi a <strong>12 domande</strong> e scopri il tuo profilo totemico!
+            </p>
+            <button class="btn" onclick="startQuiz()">Inizia il Test</button>
+        </div>
+
+        <!-- Question Container -->
+        <div id="quiz-container"></div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="results-screen">
+            <div id="result-icon" class="animal-icon"></div>
+            <h2 id="result-title" class="result-title"></h2>
+            <p id="result-desc" class="result-desc"></p>
+            
+            <div class="expert-box">
+                <h3>💡 Il consiglio degli esperti:</h3>
+                <p id="expert-advice"></p>
+            </div>
+
+            <button class="btn" onclick="restartQuiz()" style="background: #9ca3af; margin-top: 2rem; font-size: 0.9rem;">Rifai il Test</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* Punteggi:
+       A = 1 punto (Tradizionalista)
+       B = 2 punti (Pragmatico/Equilibrato)
+       C = 3 punti (Innovatore/Futurista)
+    */
+
+    const questions = [
+        {
+            text: "Arriva una recensione negativa su Google. Come reagisci?",
+            options: [
+                { text: "La ignoro. I clienti si lamentano sempre.", score: 1 },
+                { text: "Rispondo educatamente spiegando l'accaduto.", score: 2 },
+                { text: "Uso ChatGPT per scrivere una risposta empatica e offro un coupon digitale di scuse.", score: 3 }
+            ]
+        },
+        {
+            text: "Devi decidere il prezzo delle camere per il prossimo mese. Su cosa ti basi?",
+            options: [
+                { text: "Faccio gli stessi prezzi dell'anno scorso + 5%.", score: 1 },
+                { text: "Guardo cosa fanno i concorrenti su Booking.", score: 2 },
+                { text: "Analizzo i dati storici e il meteo per applicare tariffe dinamiche giornaliere.", score: 3 }
+            ]
+        },
+        {
+            text: "Si parla tanto di Intelligenza Artificiale (AI). Tu...",
+            options: [
+                { text: "Penso sia una moda passeggera tipo il 3D in TV.", score: 1 },
+                { text: "La uso ogni tanto per scrivere qualche post su Facebook.", score: 2 },
+                { text: "Voglio automatizzare il check-in e la chat con i clienti usando l'AI.", score: 3 }
+            ]
+        },
+        {
+            text: "Come gestisci la promozione della tua attività?",
+            options: [
+                { text: "Passaparola e qualche volantino in zona.", score: 1 },
+                { text: "Ho il sito web e la pagina Facebook che aggiorno settimanalmente.", score: 2 },
+                { text: "Campagne mirate, video su TikTok e collaborazioni con influencer.", score: 3 }
+            ]
+        },
+        {
+            text: "Esce un nuovo Bando Regionale per il turismo. Cosa fai?",
+            options: [
+                { text: "Troppa burocrazia, lascio perdere.", score: 1 },
+                { text: "Chiedo al commercialista se ne sa qualcosa.", score: 2 },
+                { text: "Ho già il progetto pronto nel cassetto e chiamo il consulente per candidarmi subito.", score: 3 }
+            ]
+        },
+        {
+            text: "Cosa pensi della Realtà Virtuale per mostrare la tua struttura?",
+            options: [
+                { text: "Inutile, il cliente deve venire qui per vedere.", score: 1 },
+                { text: "Carina, magari faccio fare un video a 360°.", score: 2 },
+                { text: "Fondamentale! Voglio che il cliente si innamori visitando virtualmente la suite prima di prenotare.", score: 3 }
+            ]
+        },
+        // Nuove Domande Aggiunte
+        {
+            text: "Come gestisci il database dei tuoi clienti (CRM)?",
+            options: [
+                { text: "Ho l'agenda cartacea e la rubrica del telefono.", score: 1 },
+                { text: "Uso un file Excel con le email dei clienti.", score: 2 },
+                { text: "Ho un software CRM che invia auguri e offerte personalizzate in automatico.", score: 3 }
+            ]
+        },
+        {
+            text: "Il sito web della tua attività...",
+            options: [
+                { text: "È una pagina statica fatta 10 anni fa (o non ce l'ho).", score: 1 },
+                { text: "È carino, lo aggiorno io con le foto e le offerte.", score: 2 },
+                { text: "È ottimizzato per mobile, veloce e traccio ogni visita con Analytics.", score: 3 }
+            ]
+        },
+        {
+            text: "Come formi il tuo staff sulle nuove tendenze?",
+            options: [
+                { text: "Imparano guardando me lavorare.", score: 1 },
+                { text: "Facciamo un corso di aggiornamento ogni tanto, se obbligatorio.", score: 2 },
+                { text: "Hanno accesso a corsi e piattaforme digitali per restare sempre aggiornati.", score: 3 }
+            ]
+        },
+        {
+            text: "Hai un budget per il marketing digitale?",
+            options: [
+                { text: "No, se il prodotto è buono si vende da solo.", score: 1 },
+                { text: "Metto 50€ su Facebook ogni tanto quando mi ricordo.", score: 2 },
+                { text: "Ho un budget mensile definito e misuro il ritorno (ROI) di ogni euro speso.", score: 3 }
+            ]
+        },
+        {
+            text: "Quanto tempo dedichi alla creazione di contenuti (foto/video)?",
+            options: [
+                { text: "Faccio qualche foto col cellulare quando c'è il sole.", score: 1 },
+                { text: "Chiamo un fotografo professionista una volta ogni 3-4 anni.", score: 2 },
+                { text: "Creo costantemente Reels, Stories e video emozionali per coinvolgere il pubblico.", score: 3 }
+            ]
+        },
+        {
+            text: "Sostenibilità e Digitale: a che punto sei?",
+            options: [
+                { text: "Stampo ancora tutte le email e le fatture per sicurezza.", score: 1 },
+                { text: "Cerco di usare meno carta possibile.", score: 2 },
+                { text: "Sono paperless! Menù digitali, check-in online e zero carta.", score: 3 }
+            ]
+        }
+    ];
+
+    let currentQuestion = 0;
+    let totalScore = 0;
+
+    const quizContainer = document.getElementById('quiz-container');
+    const introScreen = document.getElementById('intro-screen');
+    const resultsScreen = document.getElementById('results-screen');
+    const progressBar = document.getElementById('progress');
+
+    function startQuiz() {
+        introScreen.style.display = 'none';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (currentQuestion >= questions.length) {
+            showResults();
+            return;
+        }
+
+        const q = questions[currentQuestion];
+        
+        // Update Progress
+        const progress = (currentQuestion / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        // Generate HTML
+        let html = `
+            <div class="question-card active">
+                <div class="question-text">${q.text}</div>
+                <div class="options-grid">
+        `;
+
+        q.options.forEach((opt) => {
+            html += `
+                <button class="option-btn" onclick="selectOption(${opt.score})">
+                    <span>${opt.text}</span>
+                    <span>👉</span>
+                </button>
+            `;
+        });
+
+        html += `
+                </div>
+                <div style="text-align: center; margin-top: 2rem; color: #9ca3af; font-size: 0.9rem;">
+                    Domanda ${currentQuestion + 1} di ${questions.length}
+                </div>
+            </div>
+        `;
+
+        quizContainer.innerHTML = html;
+    }
+
+    function selectOption(score) {
+        totalScore += score;
+        currentQuestion++;
+        // Small delay for animation
+        setTimeout(renderQuestion, 200);
+    }
+
+    function showResults() {
+        quizContainer.innerHTML = '';
+        progressBar.style.width = '100%';
+        resultsScreen.style.display = 'block';
+        
+        const avgScore = totalScore / questions.length;
+        
+        let profile = {};
+
+        if (avgScore <= 1.6) {
+            profile = {
+                icon: "🐢",
+                title: "La Tartaruga Saggia",
+                desc: "Sei un tradizionalista. Hai un prodotto solido e punti sull'accoglienza umana, ma rischi di essere superato dalla velocità del mercato digitale.",
+                advice: "La tradizione è ottima, ma va comunicata! Parla con <strong>Alessandro Argiolas</strong> per le basi del web e con <strong>Maurizio Orgiana</strong> per trovare fondi per modernizzare senza stress."
+            };
+        } else if (avgScore <= 2.4) {
+            profile = {
+                icon: "🦊",
+                title: "La Volpe Astuta",
+                desc: "Sei pragmatico ed equilibrato. Usi il digitale quanto basta, ma potresti ottenere molto di più con meno sforzo automatizzando alcuni processi.",
+                advice: "Sei pronto per il salto di qualità. Chiedi a <strong>Roberto Frau</strong> come ottimizzare i prezzi e a <strong>Debora Succa</strong> come affinare la tua comunicazione per attirare clienti migliori."
+            };
+        } else {
+            profile = {
+                icon: "🦅",
+                title: "L'Aquila Visionaria",
+                desc: "Voli alto! Sei un innovatore nato. L'AI, il Metaverso e i dati sono il tuo pane quotidiano. Il rischio? Dimenticare il contatto umano per troppa tecnologia.",
+                advice: "Sei l'interlocutore perfetto per <strong>Ivan Tonini</strong> (Tecnologie Immersive) e <strong>Alessandro Vagnozzi</strong> (Marketing Innovativo). Insieme potete creare qualcosa di unico!"
+            };
+        }
+
+        document.getElementById('result-icon').textContent = profile.icon;
+        document.getElementById('result-title').textContent = profile.title;
+        document.getElementById('result-desc').textContent = profile.desc;
+        document.getElementById('expert-advice').innerHTML = profile.advice;
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        totalScore = 0;
+        resultsScreen.style.display = 'none';
+        renderQuestion();
+    }
+</script>
+
+</body>
+</html>

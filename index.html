@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Tourism - Area Quiz</title>
+    <style>
+        :root {
+            --primary: #2563eb;       /* Blue */
+            --secondary: #8b5cf6;     /* Purple */
+            --accent: #06b6d4;        /* Cyan */
+            --teal: #0d9488;          /* Teal */
+            --amber: #f59e0b;         /* Amber/Orange */
+            --green: #10b981;         /* Green */
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --text: #334155;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--light);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* Hero Header */
+        header {
+            background: linear-gradient(135deg, var(--dark) 0%, #1e293b 100%);
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.2), transparent 40%);
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 0 0 1rem 0;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #cbd5e1;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Grid Container */
+        .container {
+            max-width: 1200px;
+            margin: -3rem auto 4rem;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e2e8f0;
+            text-decoration: none; /* Per il link che avvolge la card se voluto */
+            color: var(--text);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: var(--primary);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            background: #eff6ff;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .card-icon svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        /* Colori specifici per card */
+        .card:nth-child(1) .card-icon { color: var(--secondary); background: #f3e8ff; }
+        .card:nth-child(2) .card-icon { color: var(--accent); background: #ecfeff; }
+        .card:nth-child(3) .card-icon { color: var(--teal); background: #f0fdfa; }
+        .card:nth-child(4) .card-icon { color: var(--primary); background: #eff6ff; }
+        .card:nth-child(5) .card-icon { color: var(--amber); background: #fffbeb; }
+        .card:nth-child(6) .card-icon { color: var(--green); background: #ecfdf5; }
+
+        .card h2 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .card p {
+            margin: 0 0 1.5rem 0;
+            color: #64748b;
+            flex-grow: 1; /* Spinge il bottone in basso */
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--dark);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .card:hover .btn {
+            background: var(--primary);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .container { margin-top: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Digital Tourism Day</h1>
+    <div class="subtitle">Inganna l'attesa mettendo alla prova le tue competenze digitali con i nostri test interattivi.</div>
+</header>
+
+<div class="container">
+    <div class="grid">
+        
+        <!-- CARD 1: Profilazione (Animale Digitale) -->
+        <div class="card">
+            <div class="card-icon">
+                <!-- Icona User/Profile -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <h2>Che Animale Digitale Sei?</h2>
+            <p>Scopri il tuo stile di innovazione. Sei una Tartaruga Saggia, una Volpe Astuta o un'Aquila Visionaria?</p>
+            <!-- INSERISCI QUI SOTTO IL LINK AL FILE animal_digitale.html -->
+            <a href="animale digitale.html" class="btn">Inizia Test Profilo</a>
+        </div>
+
+        <!-- CARD 2: Tech (Realtà o Virtuale) -->
+        <div class="card">
+            <div class="card-icon">
+                <!-- Icona Cube/Virtual -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </div>
+            <h2>Realtà o Virtuale?</h2>
+            <p>Menu olografici e hotel spaziali: sai distinguere le tecnologie esistenti dalla pura fantascienza?</p>
+            <!-- INSERISCI QUI SOTTO IL LINK AL FILE realta_virtuale.html -->
+            <a href="realta virtuale.html" class="btn">Sfida il Futuro</a>
+        </div>
+
+        <!-- CARD 3: Comunicazione -->
+        <div class="card">
+            <div class="card-icon">
+                <!-- Icona Chat -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h2>Comunicazione & Web</h2>
+            <p>Sai parlare al tuo pubblico? Testa le tue abilità di storytelling, social media e strategia web.</p>
+            <!-- INSERISCI QUI SOTTO IL LINK AL FILE comunicazione_digitale.html -->
+            <a href="comunicaizone digitale.html" class="btn">Testa Comunicazione</a>
+        </div>
+
+        <!-- CARD 4: AI (Intelligenza Artificiale) -->
+        <div class="card">
+            <div class="card-icon">
+                <!-- Icona CPU/AI -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+            </div>
+            <h2>Quanto ne sai sull'AI?</h2>
+            <p>Prompt, allucinazioni e automazione. Verifica se sei pronto per la rivoluzione dell'Intelligenza Artificiale.</p>
+            <!-- INSERISCI QUI SOTTO IL LINK AL FILE ai_quiz.html -->
+            <a href="quanto ne sai dull'ai.html" class="btn">Avvia Test AI</a>
+        </div>
+
+        <!-- CARD 5: SEO & Posizionamento -->
+        <div class="card">
+            <div class="card-icon">
+                <!-- Icona Search/Bar Chart -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+            </div>
+            <h2>Audit SEO & Posizionamento</h2>
+            <p>Sei invisibile o domini Google Maps? Verifica se la tua strategia per essere trovato dai clienti funziona davvero.</p>
+            <!-- INSERISCI QUI SOTTO IL LINK AL FILE seo_quiz.html -->
+            <a href="Audit SEO & Posizionamento.html" class="btn">Fai Audit SEO</a>
+        </div>
+
+        <!-- CARD 6: Sito Web 2025 -->
+        <div class="card">
+            <div class="card-icon">
+                <!-- Icona Shield/Check/Rocket -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <h2>Il tuo sito è pronto per il 2025?</h2>
+            <p>Accessibilità, velocità e normative europee. Un check-up tecnico rapido per evitare sanzioni e perdere clienti.</p>
+            <!-- INSERISCI QUI SOTTO IL LINK AL FILE website_audit_2025.html -->
+            <a href="sito pronto.html" class="btn">Verifica Sito</a>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    <p>© 12 Dicembre 2025 - Evento Digital Tourism & Innovation - ZenByte</p>
+</footer>
+
+</body>
+</html>
